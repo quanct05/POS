@@ -1,40 +1,25 @@
 package com.pos;
 
 import com.formdev.flatlaf.FlatLightLaf;
-import com.pos.ui.base.BaseFrame;
-import com.pos.ui.base.BasePanel;
 
+import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
-import javax.swing.UIManager;
-import java.awt.BorderLayout;
 
 public class MainApp {
 
     public static void main(String[] args) {
-        setupLookAndFeel();
+        FlatLightLaf.setup();
+
         SwingUtilities.invokeLater(() -> {
-            BaseFrame frame = new BaseFrame("Desktop Application");
-            frame.registerPage("HOME", "Trang chủ", new BasePanel("Trang chủ", "Khung ứng dụng nền tảng") {
-                {
-                    getBodyPanel().add(new JLabel("Sẵn sàng để xây dựng các màn hình chức năng.", SwingConstants.CENTER),
-                            BorderLayout.CENTER);
-                }
-            });
-            frame.showPage("HOME");
+            JFrame frame = new JFrame("POS Desktop");
+            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            frame.setSize(1024, 680);
+            frame.setLocationRelativeTo(null);
+
+            frame.add(new JLabel("Hello Java Swing!", SwingConstants.CENTER));
             frame.setVisible(true);
         });
-    }
-
-    private static void setupLookAndFeel() {
-        try {
-            FlatLightLaf.setup();
-        } catch (Exception ex) {
-            try {
-                UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
-            } catch (Exception ignored) {
-            }
-        }
     }
 }
