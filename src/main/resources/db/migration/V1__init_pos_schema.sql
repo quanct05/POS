@@ -16,6 +16,15 @@ CREATE TABLE IF NOT EXISTS sys_role (
     CONSTRAINT uq_sys_role_menu_func UNIQUE (vai_tro_id, ma_menu, `function`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS sys_role (
+    id         BIGINT AUTO_INCREMENT PRIMARY KEY,
+    ma_menu    VARCHAR(50) NOT NULL,
+    `function` VARCHAR(50) NOT NULL,
+    vai_tro_id INT         NOT NULL,
+    CONSTRAINT fk_sys_role_vai_tro   FOREIGN KEY (vai_tro_id) REFERENCES vai_tro(ma_vai_tro),
+    CONSTRAINT uq_sys_role_menu_func UNIQUE (vai_tro_id, ma_menu, `function`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 
 CREATE TABLE IF NOT EXISTS tai_khoan (
     ma_tai_khoan       BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -72,7 +81,6 @@ CREATE TABLE IF NOT EXISTS loai_san_pham (
 
 CREATE TABLE IF NOT EXISTS san_pham (
     ma_san_pham         BIGINT AUTO_INCREMENT PRIMARY KEY,
-    ma_danh_muc         BIGINT        NOT NULL,
     ma_loai             BIGINT        NOT NULL,
     loai_lo             VARCHAR(30)   NOT NULL DEFAULT 'KHONG',
     ma_vach             VARCHAR(64)   UNIQUE,
@@ -86,10 +94,8 @@ CREATE TABLE IF NOT EXISTS san_pham (
     dang_hoat_dong      BOOLEAN       NOT NULL DEFAULT TRUE,
     ngay_tao            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
     ngay_cap_nhat       DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    CONSTRAINT fk_san_pham_danh_muc FOREIGN KEY (ma_danh_muc) REFERENCES danh_muc(ma_danh_muc),
-    CONSTRAINT fk_san_pham_loai     FOREIGN KEY (ma_loai)     REFERENCES loai_san_pham(ma_loai),
+    CONSTRAINT fk_san_pham_loai FOREIGN KEY (ma_loai) REFERENCES loai_san_pham(ma_loai),
     INDEX idx_san_pham_ten (ten_san_pham),
-    INDEX idx_san_pham_danh_muc (ma_danh_muc),
     INDEX idx_san_pham_loai (ma_loai)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
