@@ -2,24 +2,26 @@ package com.pos.config;
 
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
-import org.jdbi.v3.core.Jdbi;
-import org.jdbi.v3.sqlobject.SqlObjectPlugin;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.Properties;
 
 /**
- * Khởi tạo Connection Pool (HikariCP) và Jdbi 3 dùng chung toàn ứng dụng.
+ * Quản lý kết nối JDBC qua Connection Pool (HikariCP).
  */
 public final class Database {
 
-    private static final Jdbi JDBI = initJdbi();
+    private static final HikariDataSource DATA_SOURCE = initDataSource();
 
     private Database() {
     }
 
-    private static Jdbi initJdbi() {
+    private static HikariDataSource initDataSource() {
         Properties props = new Properties();
         try (InputStream is = Database.class.getResourceAsStream("/db.properties")) {
             if (is == null) {
@@ -34,31 +36,37 @@ public final class Database {
         config.setJdbcUrl(props.getProperty("db.url"));
         config.setUsername(props.getProperty("db.username"));
         config.setPassword(props.getProperty("db.password"));
-        config.setMaximumPoolSize(10);
 
-        Jdbi jdbi = Jdbi.create(new HikariDataSource(config));
-        jdbi.installPlugin(new SqlObjectPlugin());
-        return jdbi;
+        String schema = props.getProperty("db.schema");
+        if (schema != null && !schema.isBlank()) {
+            config.setSchema(schema.trim());
+        }
+
+        config.setMaximumPoolSize(10);
+        return new HikariDataSource(config);
     }
 
-    public static Jdbi getJdbi() {
-        return JDBI;
+    public static Connection getConnection() throws SQLException {
+        return DATA_SOURCE.getConnection();
     }
 
     public static boolean testConnection() {
-        try {
-            Integer result = JDBI.withHandle(handle -> handle.createQuery("SELECT 1").mapTo(Integer.class).one());
-            return result != null && result == 1;
-        } catch (Exception e) {
+        try (Connection conn = getConnection();
+             PreparedStatement ps = conn.prepareStatement("SELECT 1");
+             ResultSet rs = ps.executeQuery()) {
+            return rs.next() && rs.getInt(1) == 1;
+        } catch (SQLException e) {
             return false;
         }
     }
 
     public static void main(String[] args) {
-        try {
-            String version = getJdbi()
-                    .withHandle(handle -> handle.createQuery("SELECT version()").mapTo(String.class).one());
-            System.out.println("Kết nối DB thành công! Phiên bản: " + version);
+        try (Connection conn = getConnection();
+             PreparedStatement ps = conn.prepareStatement("SELECT VERSION()");
+             ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) {
+                System.out.println("Kết nối MySQL thành công! Phiên bản: " + rs.getString(1));
+            }
         } catch (Exception e) {
             System.err.println("Kết nối thất bại: " + e.getMessage());
             e.printStackTrace();
