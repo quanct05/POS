@@ -1,9 +1,9 @@
-package com.pos.ui;
+package com.pos.view;
 
-import com.pos.ui.common.PlaceholderPanel;
-import com.pos.ui.home.HomePanel;
-import com.pos.ui.layout.HeaderPanel;
-import com.pos.ui.layout.SidebarPanel;
+import com.pos.view.common.PlaceholderPanel;
+import com.pos.view.home.HomePanel;
+import com.pos.view.layout.HeaderPanel;
+import com.pos.view.layout.SidebarPanel;
 
 import javax.swing.BorderFactory;
 import javax.swing.JFrame;

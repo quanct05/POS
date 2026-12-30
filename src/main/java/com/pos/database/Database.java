@@ -1,4 +1,4 @@
-package com.pos.config;
+package com.pos.database;
 
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
