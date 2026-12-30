@@ -1,4 +1,4 @@
-package com.pos.view.layout;
+package view.layout;
 
 import com.formdev.flatlaf.FlatClientProperties;
 import net.miginfocom.swing.MigLayout;

@@ -1,7 +1,7 @@
-package com.pos;
+package app;
 
 import com.formdev.flatlaf.FlatLightLaf;
-import com.pos.view.MainFrame;
+import view.MainFrame;
 
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
